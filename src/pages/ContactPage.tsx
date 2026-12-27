@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Check, Code2, Copy, Github, Linkedin, Mail } from 'lucide-react';
 import { useState } from 'react';
+import { emitCompanionReaction } from '../companion/hooks/usePageReactions';
 import { ShuffleText } from '../components/animations/ShuffleText';
 import { TRMonogram } from '../components/common/TRMonogram';
 import { personalInfo } from '../data/personal';
@@ -38,6 +39,7 @@ export function ContactPage() {
     }
     if (success) {
       setCopied(true);
+      emitCompanionReaction({ type: 'email-copied' });
       window.setTimeout(() => setCopied(false), 2200);
     }
   };

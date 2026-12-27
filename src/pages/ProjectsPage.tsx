@@ -7,6 +7,7 @@ import {
   Github,
 } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { emitCompanionReaction } from '../companion/hooks/usePageReactions';
 import { PortalEffect } from '../cinematic/multiverse/PortalEffect';
 import { getUniversePreset } from '../cinematic/multiverse/presets/universePresets';
 import { ENABLE_PROJECT_MULTIVERSE } from '../cinematic/shared/featureFlags';
@@ -73,6 +74,12 @@ export function ProjectsPage() {
     () => getUniversePreset(activeProject?.id),
     [activeProject?.id],
   );
+
+  useEffect(() => {
+    if (activeProject?.id) {
+      emitCompanionReaction({ type: 'project', id: activeProject.id });
+    }
+  }, [activeProject?.id]);
 
   const scopedUniverseStyle = useMemo(
     () =>
