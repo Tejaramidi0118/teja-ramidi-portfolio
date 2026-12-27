@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { FileText, Sparkles } from 'lucide-react';
+import { FileText, RotateCcw, Sparkles } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { ENABLE_CINEMATIC_INTRO } from '../cinematic/shared/featureFlags';
 import { ShuffleText } from '../components/animations/ShuffleText';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { MagneticButton } from '../components/common/MagneticButton';
@@ -25,7 +26,13 @@ function hasWebGLSupport(): boolean {
   }
 }
 
-export function HomePage({ onNavigate }: { onNavigate: (page: PageId) => void }) {
+export function HomePage({
+  onNavigate,
+  onReplayIntro,
+}: {
+  onNavigate: (page: PageId) => void;
+  onReplayIntro?: () => void;
+}) {
   const reducedMotion = useReducedMotion();
   const [roleIndex, setRoleIndex] = useState(0);
   const [webglSupported, setWebglSupported] = useState(false);
@@ -120,6 +127,24 @@ export function HomePage({ onNavigate }: { onNavigate: (page: PageId) => void })
               </MagneticButton>
             )}
           </motion.div>
+
+          {ENABLE_CINEMATIC_INTRO && onReplayIntro && !reducedMotion && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.45, ease: MOTION_EASE }}
+              className="mt-5"
+            >
+              <button
+                type="button"
+                onClick={onReplayIntro}
+                className="font-mono-tech inline-flex items-center gap-1.5 text-[11px] tracking-[0.16em] text-[#A5B8AC]/80 uppercase transition-colors hover:text-[#A3FF85] cursor-pointer"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Replay intro</span>
+              </button>
+            </motion.div>
+          )}
         </div>
 
         {/* Right Column: The Emerald Core */}

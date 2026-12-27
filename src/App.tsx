@@ -2,6 +2,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import Lenis from 'lenis';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { BootIntro } from './components/animations/BootIntro';
+import { PortfolioAssembly } from './cinematic/intro/PortfolioAssembly';
+import { ENABLE_CINEMATIC_INTRO } from './cinematic/shared/featureFlags';
 import { EmeraldParticleNetwork } from './components/animations/EmeraldParticleNetwork';
 import GlowCursor from './components/animations/GlowCursor';
 import { PageTransition } from './components/animations/PageTransition';
@@ -11,7 +13,10 @@ import { TopBar } from './components/navigation/TopBar';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import type { PageId } from './types/portfolio';
 
-type PageComponent = ComponentType<{ onNavigate: (page: PageId) => void }>;
+type PageComponent = ComponentType<{
+  onNavigate: (page: PageId) => void;
+  onReplayIntro?: () => void;
+}>;
 
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
@@ -45,6 +50,12 @@ function getPageFromLocation(): PageId {
 export function App() {
   const reducedMotion = useReducedMotion();
   const [activePage, setActivePage] = useState<PageId>(() => getPageFromLocation());
+  const [introReplayToken, setIntroReplayToken] = useState(0);
+
+  const handleReplayIntro = useCallback(() => {
+    setActivePage('home');
+    setIntroReplayToken((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -158,7 +169,7 @@ export function App() {
                 </div>
               }
             >
-              <ActivePage onNavigate={changePage} />
+              <ActivePage onNavigate={changePage} onReplayIntro={handleReplayIntro} />
             </Suspense>
           </motion.div>
         </AnimatePresence>
@@ -166,7 +177,15 @@ export function App() {
 
       <PageTransition activeKey={activePage} />
       <NavDock active={activePage} onChange={changePage} hasCertificates={false} />
-      <BootIntro />
+      {ENABLE_CINEMATIC_INTRO ? (
+        <PortfolioAssembly
+          active={activePage === 'home'}
+          replayToken={introReplayToken}
+          onComplete={() => {}}
+        />
+      ) : (
+        <BootIntro />
+      )}
     </div>
   );
 }
