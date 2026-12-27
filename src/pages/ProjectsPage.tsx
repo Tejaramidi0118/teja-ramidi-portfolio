@@ -6,9 +6,15 @@ import {
   ExternalLink,
   Github,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { PortalEffect } from '../cinematic/multiverse/PortalEffect';
+import { getUniversePreset } from '../cinematic/multiverse/presets/universePresets';
+import { ENABLE_PROJECT_MULTIVERSE } from '../cinematic/shared/featureFlags';
 import { ShuffleText } from '../components/animations/ShuffleText';
+import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { CaseStudyModal } from '../components/projects/CaseStudyModal';
+
+const MultiverseCanvas = lazy(() => import('../cinematic/multiverse/MultiverseCanvas'));
 import { projects } from '../data/projects';
 import { githubUsername } from '../data/social';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -62,6 +68,23 @@ export function ProjectsPage() {
 
   const total = filteredProjects.length;
   const safeIndex = total > 0 ? ((activeIndex % total) + total) % total : 0;
+  const activeProject = total > 0 ? filteredProjects[safeIndex] : null;
+  const activePreset = useMemo(
+    () => getUniversePreset(activeProject?.id),
+    [activeProject?.id],
+  );
+
+  const scopedUniverseStyle = useMemo(
+    () =>
+      ENABLE_PROJECT_MULTIVERSE
+        ? ({
+            '--universe-primary': activePreset.primaryColor,
+            '--universe-secondary': activePreset.secondaryColor,
+            '--universe-accent': activePreset.accentColor,
+          } as CSSProperties)
+        : undefined,
+    [activePreset],
+  );
 
   const goPrev = useCallback(() => {
     if (total <= 1) return;
@@ -118,9 +141,27 @@ export function ProjectsPage() {
   };
 
   return (
-    <section className="mx-auto min-h-screen max-w-6xl px-4 pt-20 pb-36 sm:px-6 sm:pt-24 lg:px-8">
+    <section
+      style={scopedUniverseStyle}
+      data-active-universe={ENABLE_PROJECT_MULTIVERSE ? activePreset.id : undefined}
+      className="relative mx-auto min-h-screen max-w-6xl px-4 pt-20 pb-36 sm:px-6 sm:pt-24 lg:px-8"
+    >
+      {ENABLE_PROJECT_MULTIVERSE && (
+        <>
+          <ErrorBoundary fallback={null}>
+            <Suspense fallback={null}>
+              <MultiverseCanvas
+                activeProjectId={activeProject?.id}
+                dimmed={selectedProject !== null}
+              />
+            </Suspense>
+          </ErrorBoundary>
+          <PortalEffect accentColor={activePreset.primaryColor} />
+        </>
+      )}
+
       {/* Header & Category Tabs */}
-      <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+      <div className="relative z-10 mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
           <div className="mb-3 flex items-center gap-3">
             <span className="h-px w-8 bg-[#D4AF64]" />
@@ -134,20 +175,39 @@ export function ProjectsPage() {
           </h1>
         </div>
 
-        <a
-          href={`https://github.com/${githubUsername}?tab=repositories`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 self-start rounded-full border border-[#25432D] bg-[#09140D]/80 px-4 py-2 text-xs font-medium text-[#D8FFC9] transition-colors hover:border-[#A3FF85]/60"
-        >
-          <Github className="h-3.5 w-3.5 text-[#A3FF85]" />
-          <span>View All on GitHub</span>
-        </a>
+        <div className="flex flex-wrap items-center gap-3 self-start">
+          {ENABLE_PROJECT_MULTIVERSE && total > 0 && (
+            <div
+              className="font-mono-tech inline-flex items-center gap-2 rounded-full border border-[#25432D] bg-[#09140D]/80 px-3.5 py-2 text-[11px] tracking-[0.16em] text-[#A5B8AC] uppercase backdrop-blur-md"
+              title={activePreset.subtitle}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full transition-colors duration-500"
+                style={{ backgroundColor: activePreset.primaryColor }}
+              />
+              <span>
+                Universe {String(safeIndex + 1).padStart(2, '0')} /{' '}
+                {String(total).padStart(2, '0')}
+              </span>
+              <span className="hidden text-[#F2FFF3] sm:inline">· {activePreset.name}</span>
+            </div>
+          )}
+
+          <a
+            href={`https://github.com/${githubUsername}?tab=repositories`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-[#25432D] bg-[#09140D]/80 px-4 py-2 text-xs font-medium text-[#D8FFC9] transition-colors hover:border-[#A3FF85]/60"
+          >
+            <Github className="h-3.5 w-3.5 text-[#A3FF85]" />
+            <span>View All on GitHub</span>
+          </a>
+        </div>
       </div>
 
       {/* Category Filter Pills */}
       <div
-        className="mb-6 flex flex-wrap gap-2"
+        className="relative z-10 mb-6 flex flex-wrap gap-2"
         role="tablist"
         aria-label="Project categories"
       >
@@ -177,7 +237,7 @@ export function ProjectsPage() {
         onPointerDown={handlePointerDown}
         onPointerUp={handlePointerUp}
         style={{ touchAction: 'pan-y' }}
-        className="relative mx-auto h-[480px] w-full select-none sm:h-[500px]"
+        className="relative z-10 mx-auto h-[480px] w-full select-none sm:h-[500px]"
         aria-roledescription="carousel"
         aria-label="Featured projects carousel"
       >
@@ -351,7 +411,7 @@ export function ProjectsPage() {
       </div>
 
       {/* Carousel Controls & Indicator */}
-      <div className="mt-6 flex items-center justify-center gap-5">
+      <div className="relative z-10 mt-6 flex items-center justify-center gap-5">
         <button
           type="button"
           onClick={goPrev}

@@ -2,6 +2,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import Lenis from 'lenis';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { BootIntro } from './components/animations/BootIntro';
+import { PortfolioAssembly } from './cinematic/intro/PortfolioAssembly';
+import { ENABLE_CINEMATIC_INTRO } from './cinematic/shared/featureFlags';
 import { EmeraldParticleNetwork } from './components/animations/EmeraldParticleNetwork';
 import GlowCursor from './components/animations/GlowCursor';
 import { PageTransition } from './components/animations/PageTransition';
@@ -17,7 +19,10 @@ import {
 } from './shared/config/features';
 import type { PageId } from './types/portfolio';
 
-type PageComponent = ComponentType<{ onNavigate: (page: PageId) => void }>;
+type PageComponent = ComponentType<{
+  onNavigate: (page: PageId) => void;
+  onReplayIntro?: () => void;
+}>;
 
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
@@ -90,6 +95,13 @@ export function App() {
   const initial = useMemo(() => parseRoute(), []);
   const [mode, setMode] = useState<ExperienceMode>(initial.mode);
   const [activePage, setActivePage] = useState<PageId>(initial.page);
+  const [introReplayToken, setIntroReplayToken] = useState(0);
+
+  const handleReplayIntro = useCallback(() => {
+    setMode('classic');
+    setActivePage('home');
+    setIntroReplayToken((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
     if (reducedMotion || mode === 'lab') return;
@@ -260,7 +272,7 @@ export function App() {
                     </div>
                   }
                 >
-                  <ActivePage onNavigate={changePage} />
+                  <ActivePage onNavigate={changePage} onReplayIntro={handleReplayIntro} />
                 </Suspense>
               </motion.div>
             </AnimatePresence>
@@ -271,7 +283,15 @@ export function App() {
         </>
       )}
 
-      <BootIntro />
+      {ENABLE_CINEMATIC_INTRO ? (
+        <PortfolioAssembly
+          active={mode === 'classic' && activePage === 'home'}
+          replayToken={introReplayToken}
+          onComplete={() => {}}
+        />
+      ) : (
+        <BootIntro />
+      )}
     </div>
   );
 }

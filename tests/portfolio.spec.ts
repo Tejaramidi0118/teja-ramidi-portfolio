@@ -20,7 +20,7 @@ test.describe('Teja Ramidi Portfolio & Interactive 3D AI Lab', () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-    const skipBtn = page.getByRole('button', { name: 'Skip' });
+    const skipBtn = page.getByRole('button', { name: 'Skip Intro' });
     if (await skipBtn.isVisible().catch(() => false)) {
       await skipBtn.click();
     }
@@ -31,15 +31,53 @@ test.describe('Teja Ramidi Portfolio & Interactive 3D AI Lab', () => {
     await expect(page).toHaveURL(/\/classic$/);
     await expect(page.getByRole('heading', { level: 1, name: /Teja Ramidi/i })).toBeVisible();
 
-    // Classic Projects Carousel
+    // Classic Projects Carousel + Multiverse
     await page.getByRole('button', { name: 'Explore Projects' }).click();
     await expect(page).toHaveURL(/\/classic\/projects$/);
+    await expect(page.getByRole('heading', { level: 1, name: /Projects/i })).toBeVisible();
+
+    const projectSection = page.locator('section[data-active-universe]');
+    await expect(projectSection).toHaveAttribute('data-active-universe', 'trustcheck-ai');
     await expect(page.getByRole('heading', { level: 2, name: 'TrustCheck AI' })).toBeVisible();
 
-    // Classic About & Contact
+    await page.getByRole('button', { name: 'Next project' }).click();
+    await expect(page.getByText('02 / 08', { exact: true })).toBeVisible();
+    await expect(projectSection).toHaveAttribute('data-active-universe', 'echomind');
+
+    // Rapid navigation cancellation check
+    await page.getByRole('button', { name: 'Next project' }).click();
+    await page.getByRole('button', { name: 'Next project' }).click();
+    await expect(page.getByText('04 / 08', { exact: true })).toBeVisible();
+    await expect(projectSection).toHaveAttribute('data-active-universe', 'physiograph');
+
+    // Return to first project
+    await page.getByRole('button', { name: 'Previous project' }).click();
+    await page.getByRole('button', { name: 'Previous project' }).click();
+    await page.getByRole('button', { name: 'Previous project' }).click();
+    await expect(page.getByText('01 / 08', { exact: true })).toBeVisible();
+
+    // Filter category
+    await page.getByRole('tab', { name: 'Reinforcement Learning' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'StratDeck' })).toBeVisible();
+    await expect(projectSection).toHaveAttribute('data-active-universe', 'stratdeck');
+    await page.getByRole('tab', { name: 'All Projects' }).click();
+
+    // Open & close Case Study Modal (multiverse dims when modal opens)
+    await page.getByRole('button', { name: 'View Details' }).first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.locator('[data-universe-id]').first()).toHaveCSS('opacity', '0.38');
+    await page.getByRole('button', { name: 'Close case study' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+
+    // Navigate to About, Skills, Contact via NavDock (verifying zero multiverse leakage)
     await page.getByRole('button', { name: 'About' }).click();
     await expect(page).toHaveURL(/\/classic\/about$/);
+    await expect(page.locator('[data-universe-id]')).toHaveCount(0);
     await expect(page.getByText('Amrita Vishwa Vidyapeetham, Amritapuri')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Skills' }).click();
+    await expect(page).toHaveURL(/\/classic\/skills$/);
+    await expect(page.getByRole('heading', { level: 1, name: /Technical Skills/i })).toBeVisible();
 
     await page.getByRole('button', { name: 'Contact' }).click();
     await expect(page).toHaveURL(/\/classic\/connect$/);
@@ -82,11 +120,80 @@ test.describe('Teja Ramidi Portfolio & Interactive 3D AI Lab', () => {
     await expect(page).toHaveURL(/\/classic$/);
   });
 
+  test('self-building intro plays once on /classic, supports Escape, Replay, and skips on direct /classic/projects', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    // Direct /classic/projects must not show the Home intro
+    await page.goto('/classic/projects', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('dialog', { name: 'Portfolio self-building introduction' })).toBeHidden();
+    await expect(page.getByRole('heading', { level: 1, name: /Projects/i })).toBeVisible();
+
+    // Navigate to /classic -> intro plays once per session
+    await page.goto('/classic', { waitUntil: 'domcontentloaded' });
+    const introDialog = page.getByRole('dialog', { name: 'Portfolio self-building introduction' });
+    await expect(introDialog).toBeVisible();
+
+    // Escape key skips immediately
+    await page.keyboard.press('Escape');
+    await expect(introDialog).toBeHidden();
+
+    // Replay intro button brings it back and can be skipped via Skip Intro
+    await page.getByRole('button', { name: /Replay intro/i }).click();
+    await expect(introDialog).toBeVisible();
+    await page.getByRole('button', { name: 'Skip Intro' }).click();
+    await expect(introDialog).toBeHidden();
+  });
+
+  test('restored About Me interactive branching timeline navigates all 6 milestones and finale', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/about', { waitUntil: 'domcontentloaded' });
+
+    await expect(page.getByText(/WHERE IT BEGAN/i).first()).toBeVisible();
+    await expect(page.getByText(/St\. Peter’s Central Public School/i).first()).toBeVisible();
+
+    const nextBtn = page.getByRole('button', { name: /Next milestone/i });
+    const prevBtn = page.getByRole('button', { name: /Previous milestone/i });
+
+    // Step through milestones 01 -> 06
+    await nextBtn.click();
+    await expect(page.getByText(/BUILDING FOUNDATIONS/i)).toBeVisible();
+
+    await nextBtn.click();
+    await expect(page.getByText(/ENTERING ARTIFICIAL INTELLIGENCE/i)).toBeVisible();
+
+    await nextBtn.click();
+    await expect(page.getByText(/MACHINE LEARNING/i).first()).toBeVisible();
+
+    await nextBtn.click();
+    await expect(page.getByText(/ADVANCED ARTIFICIAL INTELLIGENCE/i)).toBeVisible();
+
+    await nextBtn.click();
+    await expect(page.getByText(/GENERATIVE AND AGENTIC AI/i)).toBeVisible();
+
+    // Advance to Finale ("Still evolving.")
+    await nextBtn.click();
+    await expect(page.getByText(/Still evolving\./i)).toBeVisible();
+
+    // Reverse navigation Finale -> 06 -> 05
+    await prevBtn.click();
+    await expect(page.getByText(/GENERATIVE AND AGENTIC AI/i)).toBeVisible();
+    await prevBtn.click();
+    await expect(page.getByText(/ADVANCED ARTIFICIAL INTELLIGENCE/i)).toBeVisible();
+
+    // Direct milestone selection (01)
+    await page.getByRole('tab', { name: 'Milestone 01' }).click();
+    await expect(page.getByText(/St\. Peter’s Central Public School/i).first()).toBeVisible();
+  });
+
   test('has no horizontal overflow across all responsive viewports', async ({ page }) => {
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/', { waitUntil: 'domcontentloaded' });
-      const skipBtn = page.getByRole('button', { name: 'Skip' });
+      const skipBtn = page.getByRole('button', { name: 'Skip Intro' });
       if (await skipBtn.isVisible().catch(() => false)) {
         await skipBtn.click();
       }
@@ -97,9 +204,14 @@ test.describe('Teja Ramidi Portfolio & Interactive 3D AI Lab', () => {
     }
   });
 
-  test('respects prefers-reduced-motion with 2D campus fallback', async ({ page }) => {
+  test('respects prefers-reduced-motion across Classic and AI Lab fallbacks', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1280, height: 800 });
+
+    await page.goto('/classic', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByRole('dialog', { name: 'Portfolio self-building introduction' })).toBeHidden();
+    await expect(page.getByRole('img', { name: /The Emerald Core/i })).toBeVisible();
+
     await page.goto('/lab', { waitUntil: 'domcontentloaded' });
     await expect(page.getByText('2D Campus Directory Fallback')).toBeVisible();
   });
