@@ -29,8 +29,19 @@ const CATEGORIES: Array<'All Projects' | ProjectCategory> = [
 export function ProjectsPage() {
   const reducedMotion = useReducedMotion();
   const [activeCategory, setActiveCategory] = useState<'All Projects' | ProjectCategory>('All Projects');
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [activeIndex, setActiveIndex] = useState(() => {
+    if (typeof window === 'undefined') return 0;
+    const slug = new URLSearchParams(window.location.search).get('project');
+    if (!slug) return 0;
+    const idx = projects.findIndex((p) => p.id === slug);
+    return idx >= 0 ? idx : 0;
+  });
+  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const slug = new URLSearchParams(window.location.search).get('project');
+    if (!slug) return null;
+    return projects.find((p) => p.id === slug) ?? null;
+  });
 
   const dragStartX = useRef<number | null>(null);
   const dragStartY = useRef<number | null>(null);

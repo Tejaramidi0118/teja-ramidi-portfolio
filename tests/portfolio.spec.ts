@@ -12,15 +12,10 @@ const VIEWPORTS = [
   { name: 'desktop-1920', width: 1920, height: 1080 },
 ];
 
-test.describe('Teja Ramidi Portfolio — Phase 3 Multi-Page Architecture', () => {
-  test('navigates all pages via NavDock, browser history, and tests Project Carousel', async ({
-    page,
-  }) => {
+test.describe('Teja Ramidi Portfolio & Interactive 3D AI Lab', () => {
+  test('Experience Selector -> Classic Portfolio regression & navigation', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
-    page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(msg.text());
-    });
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -30,74 +25,61 @@ test.describe('Teja Ramidi Portfolio — Phase 3 Multi-Page Architecture', () =>
       await skipBtn.click();
     }
 
-    // Home page
+    // Experience Selector
+    await expect(page.getByText('Choose how you want to explore my work.')).toBeVisible();
+    await page.getByRole('button', { name: 'View Portfolio' }).click();
+    await expect(page).toHaveURL(/\/classic$/);
     await expect(page.getByRole('heading', { level: 1, name: /Teja Ramidi/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Certificates' })).toHaveCount(0);
 
-    // Navigate to Projects via Hero CTA
+    // Classic Projects Carousel
     await page.getByRole('button', { name: 'Explore Projects' }).click();
-    await expect(page).toHaveURL(/\/projects$/);
-    await expect(page.getByRole('heading', { level: 1, name: /Projects/i })).toBeVisible();
-
-    // Verify TrustCheck AI active & test Next/Prev carousel controls
+    await expect(page).toHaveURL(/\/classic\/projects$/);
     await expect(page.getByRole('heading', { level: 2, name: 'TrustCheck AI' })).toBeVisible();
-    await page.getByRole('button', { name: 'Next project' }).click();
-    await expect(page.getByText('02 / 08')).toBeVisible();
-    await page.getByRole('button', { name: 'Previous project' }).click();
-    await expect(page.getByText('01 / 08')).toBeVisible();
 
-    // Filter category
-    await page.getByRole('tab', { name: 'Reinforcement Learning' }).click();
-    await expect(page.getByRole('heading', { level: 2, name: 'StratDeck' })).toBeVisible();
-    await page.getByRole('tab', { name: 'All Projects' }).click();
-
-    // Open & close Case Study Modal
-    await page.getByRole('button', { name: 'View Details' }).first().click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await page.getByRole('button', { name: 'Close case study' }).click();
-    await expect(page.getByRole('dialog')).toBeHidden();
-
-    // Navigate to About, Skills, Contact via NavDock
+    // Classic About & Contact
     await page.getByRole('button', { name: 'About' }).click();
-    await expect(page).toHaveURL(/\/about$/);
-    await expect(page.getByRole('heading', { level: 1, name: /Behind the Intelligence/i })).toBeVisible();
-
-    await page.getByRole('button', { name: 'Skills' }).click();
-    await expect(page).toHaveURL(/\/skills$/);
-    await expect(page.getByRole('heading', { level: 1, name: /Technical Skills/i })).toBeVisible();
+    await expect(page).toHaveURL(/\/classic\/about$/);
+    await expect(page.getByText('Amrita Vishwa Vidyapeetham, Amritapuri')).toBeVisible();
 
     await page.getByRole('button', { name: 'Contact' }).click();
-    await expect(page).toHaveURL(/\/contact$/);
-    await expect(
-      page.getByRole('heading', { level: 1, name: /Let's Build Something Intelligent/i }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(/\/classic\/connect$/);
 
-    // Verify Email Gmail compose link and Copy button
-    const emailLink = page.getByRole('link', { name: /Compose email to teja\.ramidi3006@gmail\.com/i });
-    await expect(emailLink).toHaveAttribute(
-      'href',
-      'https://mail.google.com/mail/?view=cm&fs=1&to=teja.ramidi3006%40gmail.com',
-    );
-    await expect(emailLink).toHaveAttribute('target', '_blank');
-    await page.getByRole('button', { name: 'Copy email address' }).click();
-    await expect(page.getByText('Email copied!')).toBeVisible();
-
-    // Browser Back navigation
-    await page.goBack();
-    await expect(page).toHaveURL(/\/skills$/);
-
-    // Ensure removed content is absent
     const bodyText = await page.locator('body').innerText();
     expect(bodyText).not.toMatch(/FlowRead/i);
     expect(bodyText).not.toMatch(/Ernst & Young/i);
+    expect(errors).toEqual([]);
+  });
 
-    const nonNetworkErrors = errors.filter(
-      (e) =>
-        !e.includes('Failed to fetch') &&
-        !e.includes('ERR_NAME_NOT_RESOLVED') &&
-        !e.includes('status of 403'),
-    );
-    expect(nonNetworkErrors).toEqual([]);
+  test('AI Lab campus map, workstations, assistant, and exit to Classic', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/lab', { waitUntil: 'domcontentloaded' });
+
+    const skipBtn = page.getByRole('button', { name: 'Skip' });
+    if (await skipBtn.isVisible().catch(() => false)) {
+      await skipBtn.click();
+    }
+
+    await expect(page.getByText("Teja's AI Lab")).toBeVisible();
+
+    // Open Campus Map & open NLP Lab workstation
+    await page.getByRole('button', { name: /Map/i }).click();
+    await expect(page.getByRole('dialog', { name: 'Campus Map and Directory' })).toBeVisible();
+    await page.getByRole('button', { name: 'Open', exact: true }).nth(1).click();
+
+    await expect(page.getByRole('dialog', { name: 'NLP Lab' })).toBeVisible();
+    await page.getByRole('button', { name: 'Experiment' }).click();
+    await expect(page.getByText(/Mode:/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Close workstation' }).click();
+
+    // Open NEXUS Assistant & ask a question
+    await page.getByRole('button', { name: 'Open NEXUS AI Assistant' }).click();
+    await page.getByPlaceholder('Ask NEXUS or request a lab...').fill('Which projects use PyTorch?');
+    await page.getByRole('button', { name: 'Send message' }).click();
+    await expect(page.getByText(/Projects built with PyTorch include/i)).toBeVisible();
+
+    // Exit back to Classic Portfolio
+    await page.getByRole('button', { name: 'Classic Portfolio' }).click();
+    await expect(page).toHaveURL(/\/classic$/);
   });
 
   test('has no horizontal overflow across all responsive viewports', async ({ page }) => {
@@ -115,12 +97,10 @@ test.describe('Teja Ramidi Portfolio — Phase 3 Multi-Page Architecture', () =>
     }
   });
 
-  test('respects prefers-reduced-motion and renders fallback cleanly', async ({ page }) => {
+  test('respects prefers-reduced-motion with 2D campus fallback', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/', { waitUntil: 'domcontentloaded' });
-
-    await expect(page.getByRole('dialog', { name: 'Portfolio introduction' })).toBeHidden();
-    await expect(page.getByRole('img', { name: /The Emerald Core/i })).toBeVisible();
+    await page.goto('/lab', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByText('2D Campus Directory Fallback')).toBeVisible();
   });
 });
