@@ -1,0 +1,39 @@
+:root {
+  /* Core Loki Emerald & Forest-Black Colour System */
+  --bg-primary: #050B08;
+  --bg-secondary: #09140D;
+  --bg-elevated: #102519;
+  --bg-glass: rgba(9, 20, 13, 0.72);
+  --bg-glass-strong: rgba(16, 37, 25, 0.84);
+
+  --accent-loki: #A3FF85;
+  --accent-mint: #D8FFC9;
+  --accent-emerald: #36D67A;
+  --accent-deep-emerald: #087443;
+  --accent-gold: #D4AF64;
+
+  --text-primary: #F2FFF3;
+  --text-secondary: #A5B8AC;
+  --text-muted: #6E8577;
+
+  --border-muted: #25432D;
+  --border-emerald: rgba(163, 255, 133, 0.28);
+  --border-gold: rgba(212, 175, 100, 0.35);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-runic: 'Cinzel', Georgia, serif;
+
+  /* Radii & Shadows */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --shadow-emerald: 0 20px 60px -24px rgba(54, 214, 122, 0.22);
+  --shadow-panel: 0 24px 64px -20px rgba(0, 0, 0, 0.72);
+
+  /* Motion */
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+}

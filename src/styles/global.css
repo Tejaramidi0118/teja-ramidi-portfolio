@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@layer base {
+  html {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  section[id] {
+    scroll-margin-top: 5.5rem;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tech {
+    font-family: var(--font-mono);
+  }
+
+  .font-runic {
+    font-family: var(--font-runic);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-loki);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* Subtle Atmospheric Radial Illumination */
+.emerald-atmosphere {
+  background:
+    radial-gradient(60% 45% at 75% 22%, rgba(54, 214, 122, 0.08) 0%, transparent 70%),
+    radial-gradient(45% 40% at 18% 72%, rgba(8, 116, 67, 0.1) 0%, transparent 75%),
+    var(--bg-primary);
+}
+
+/* Glass Surface */
+.glass-surface {
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-muted);
+}
+
+.glass-surface-elevated {
+  background: linear-gradient(160deg, rgba(16, 37, 25, 0.78) 0%, rgba(9, 20, 13, 0.88) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border-muted);
+  box-shadow: var(--shadow-panel);
+}
+
+/* Runic / Timeline hairline */
+.gold-hairline {
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 100, 0.6), transparent);
+  height: 1px;
+}
+
+.emerald-hairline {
+  background: linear-gradient(90deg, transparent, rgba(163, 255, 133, 0.45), transparent);
+  height: 1px;
+}
+
+/* WebGL2 Fluid Glow Cursor */
+.glow-cursor--viewport {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.glow-cursor__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-muted);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-deep-emerald);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
