@@ -188,12 +188,13 @@ export const projects: ProjectItem[] = [
       'End-to-end reinforcement learning framework integrating Masked Self-Play PPO, unsupervised player profiling, closed-loop dynamic difficulty adjustment, and grounded XAI.',
     categories: ['Reinforcement Learning', 'Machine Learning', 'Software Engineering'],
     technologies: ['Python', 'PyTorch', 'Gymnasium', 'MaskablePPO', 'Flask', 'Ollama'],
-    status: 'Completed',
+    status: 'Live & Deployed',
     image: '/images/projects/stratdeck.webp',
     imageAlt:
       'Conceptual dark studio photograph of metallic and obsidian playing cards with emerald light arcs',
     isConceptualArtwork: true,
     githubUrl: 'https://github.com/Tejaramidi0118/StratDeck',
+    liveUrl: 'https://stratdeck-5ua1.onrender.com/',
     featured: true,
     caseStudy: {
       problemStatement:
