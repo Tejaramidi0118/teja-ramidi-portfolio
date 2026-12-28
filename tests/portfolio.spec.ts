@@ -231,26 +231,14 @@ test.describe('Teja Ramidi Portfolio & Interactive 3D AI Lab', () => {
     const companion = page.getByTestId('nexus-companion');
     await expect(companion).toBeVisible();
 
-    // Open quick menu via click, verify shortcuts & 30s Recruiter Fast-Track
+    // Open quick menu via click, verify shortcuts, close with Escape
     await companion.getByRole('button', { name: /NEXUS AI companion/i }).click();
     const menu = page.getByRole('dialog', { name: 'NEXUS quick navigation menu' });
     await expect(menu).toBeVisible();
-    await expect(menu.getByRole('button', { name: '30s Recruiter Fast-Track' })).toBeVisible();
     await expect(menu.getByRole('button', { name: 'Explore Projects' })).toBeVisible();
     await expect(menu.getByRole('button', { name: 'Enter AI Lab' })).toBeVisible();
 
-    // Launch 30s Recruiter Fast-Track & step through stops
-    await menu.getByRole('button', { name: '30s Recruiter Fast-Track' }).click();
-    const fastTrack = page.getByRole('dialog', { name: '30-second recruiter fast-track tour' });
-    await expect(fastTrack).toBeVisible();
-    await expect(fastTrack.getByText('Education & AI Focus')).toBeVisible();
-    await fastTrack.getByRole('button', { name: 'Next fast-track stop' }).click();
-    await expect(fastTrack.getByText('EchoMind')).toBeVisible();
-    await fastTrack.getByRole('button', { name: 'Exit recruiter fast-track' }).click();
-    await expect(fastTrack).toBeHidden();
-
-    // Re-open menu -> Hide & restore NEXUS
-    await companion.getByRole('button', { name: /NEXUS AI companion/i }).click();
+    // Hide & restore NEXUS
     await menu.getByRole('button', { name: 'Hide' }).click();
     await expect(companion).toBeHidden();
     const showBtn = page.getByRole('button', { name: 'Show NEXUS companion' });

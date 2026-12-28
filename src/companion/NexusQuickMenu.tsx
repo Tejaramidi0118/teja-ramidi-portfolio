@@ -8,7 +8,6 @@ import {
   Mail,
   MessageSquareOff,
   RotateCcw,
-  Sparkles,
   User,
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -23,7 +22,6 @@ interface NexusQuickMenuProps {
   openDownward: boolean;
   speechDisabled: boolean;
   onClose: () => void;
-  onStartFastTrack: () => void;
   onNavigate: (page: PageId) => void;
   onEnterLab: () => void;
   onResetPosition: () => void;
@@ -37,7 +35,6 @@ export function NexusQuickMenu({
   openDownward,
   speechDisabled,
   onClose,
-  onStartFastTrack,
   onNavigate,
   onEnterLab,
   onResetPosition,
@@ -106,18 +103,6 @@ export function NexusQuickMenu({
           <p className="mb-2 px-2 font-display text-xs font-semibold text-[#F2FFF3]">
             Hey! Where would you like to go?
           </p>
-
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onStartFastTrack();
-            }}
-            className="mb-2 flex w-full items-center gap-2.5 rounded-xl bg-[#A3FF85] px-2.5 py-2 text-left text-xs font-semibold text-[#050B08] transition-colors hover:bg-[#D8FFC9] cursor-pointer"
-          >
-            <Sparkles className="h-3.5 w-3.5 shrink-0" />
-            <span>30s Recruiter Fast-Track</span>
-          </button>
 
           <div className="space-y-1">
             {actions.map((item) => {

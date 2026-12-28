@@ -12,7 +12,6 @@ import { createNexusController } from './NexusController';
 import { NexusPortal } from './NexusPortal';
 import { NexusQuickMenu } from './NexusQuickMenu';
 import { NexusSpeechBubble } from './NexusSpeechBubble';
-import { RecruiterFastTrack } from './RecruiterFastTrack';
 import { canTransitionState, type CompanionState } from './NexusStateMachine';
 import { useCompanionDrag } from './hooks/useCompanionDrag';
 import { useCompanionIdle } from './hooks/useCompanionIdle';
@@ -42,7 +41,6 @@ export function NexusCompanion({
     typeof window !== 'undefined' ? getCompanionSize(window.innerWidth) : 108,
   );
   const [menuOpen, setMenuOpen] = useState(false);
-  const [fastTrackOpen, setFastTrackOpen] = useState(false);
   const [portalActive, setPortalActive] = useState(false);
 
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -188,21 +186,7 @@ export function NexusCompanion({
         }}
         className="fixed top-0 left-0 z-30 select-none"
       >
-        <NexusSpeechBubble
-          text={menuOpen || fastTrackOpen ? null : speechText}
-          alignRight={alignRight}
-        />
-
-        <RecruiterFastTrack
-          active={fastTrackOpen}
-          alignRight={alignRight}
-          openDownward={openDownward}
-          onNavigate={onNavigate}
-          onClose={() => {
-            setFastTrackOpen(false);
-            transitionState('idle');
-          }}
-        />
+        <NexusSpeechBubble text={menuOpen ? null : speechText} alignRight={alignRight} />
 
         <NexusQuickMenu
           open={menuOpen}
@@ -210,11 +194,6 @@ export function NexusCompanion({
           openDownward={openDownward}
           speechDisabled={prefs.speechDisabled}
           onClose={() => setMenuOpen(false)}
-          onStartFastTrack={() => {
-            setSpeechText(null);
-            setFastTrackOpen(true);
-            transitionState('happy');
-          }}
           onNavigate={onNavigate}
           onEnterLab={handleEnterLabPortal}
           onResetPosition={resetPosition}

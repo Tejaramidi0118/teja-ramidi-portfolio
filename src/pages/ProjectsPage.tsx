@@ -108,23 +108,6 @@ export function ProjectsPage() {
   }, [activeCategory]);
 
   useEffect(() => {
-    const onSelectProject = (e: Event) => {
-      const detail = (e as CustomEvent<{ projectId?: string; openModal?: boolean }>).detail;
-      if (!detail?.projectId) return;
-      setActiveCategory('All Projects');
-      const idx = projects.findIndex((p) => p.id === detail.projectId);
-      if (idx >= 0) {
-        setActiveIndex(idx);
-        if (detail.openModal) {
-          setSelectedProject(projects[idx]);
-        }
-      }
-    };
-    window.addEventListener('nexus:select-project', onSelectProject);
-    return () => window.removeEventListener('nexus:select-project', onSelectProject);
-  }, []);
-
-  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (selectedProject) return;
       if (e.key === 'ArrowLeft') goPrev();
