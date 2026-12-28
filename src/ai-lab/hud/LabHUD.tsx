@@ -17,7 +17,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TRMonogram } from '../../components/common/TRMonogram';
 import {
   runLocalAssistant,
@@ -94,11 +94,40 @@ export function LabHUD({
   const setMuted = useLabStore((s) => s.setMuted);
   const volume = useLabStore((s) => s.volume);
   const setVolume = useLabStore((s) => s.setVolume);
+  const musicVolume = useLabStore((s) => s.musicVolume);
+  const setMusicVolume = useLabStore((s) => s.setMusicVolume);
+  const activeStation = useLabStore((s) => s.activeStation);
   const resetProgress = useLabStore((s) => s.resetProgress);
   const setNexusMessage = useLabStore((s) => s.setNexusMessage);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [freqBands, setFreqBands] = useState<number[]>([0, 0, 0, 0, 0]);
   const [chatInput, setChatInput] = useState('');
+
+  // Synchronize HUD visualizer with Web Audio API AnalyserNode
+  useEffect(() => {
+    if (muted) {
+      setFreqBands([0, 0, 0, 0, 0]);
+      return;
+    }
+    let rafId = 0;
+    const tick = () => {
+      setFreqBands(labAudio.getFrequencyBands(5));
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [muted]);
+
+  const handleToggleAudio = () => {
+    const nextMuted = !muted;
+    setMuted(nextMuted);
+    if (nextMuted) {
+      labAudio.pauseMusic();
+    } else {
+      labAudio.startMusic(musicVolume, Boolean(activeStation));
+    }
+  };
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'nexus',
@@ -174,11 +203,27 @@ export function LabHUD({
         <div className="pointer-events-auto flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
-            onClick={() => setMuted(!muted)}
+            onClick={handleToggleAudio}
             aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#25432D] bg-[#050B08]/85 text-[#A5B8AC] backdrop-blur-md hover:border-[#A3FF85]/60 hover:text-[#A3FF85] cursor-pointer"
+            className="inline-flex h-9 items-center gap-2 rounded-xl border border-[#25432D] bg-[#050B08]/85 px-2.5 text-[#A5B8AC] backdrop-blur-md hover:border-[#A3FF85]/60 hover:text-[#A3FF85] cursor-pointer"
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-[#A3FF85]" />}
+            <span
+              data-testid="lab-audio-visualizer"
+              aria-hidden="true"
+              className="flex h-4 items-end gap-0.5"
+            >
+              {freqBands.map((val, idx) => (
+                <span
+                  key={idx}
+                  className="w-0.5 rounded-full transition-[height] duration-75"
+                  style={{
+                    height: muted ? '3px' : `${Math.max(3, Math.round(val * 16))}px`,
+                    backgroundColor: muted ? '#25432D' : '#A3FF85',
+                  }}
+                />
+              ))}
+            </span>
           </button>
 
           <button
@@ -437,7 +482,20 @@ export function LabHUD({
             </label>
 
             <label className="mb-3 block text-[#A5B8AC]">
-              <span>Audio Volume ({Math.round(volume * 100)}%)</span>
+              <span>Music Volume ({Math.round(musicVolume * 100)}%)</span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.05}
+                value={musicVolume}
+                onChange={(e) => setMusicVolume(Number(e.target.value))}
+                className="mt-1 w-full accent-[#A3FF85]"
+              />
+            </label>
+
+            <label className="mb-3 block text-[#A5B8AC]">
+              <span>SFX Volume ({Math.round(volume * 100)}%)</span>
               <input
                 type="range"
                 min={0}

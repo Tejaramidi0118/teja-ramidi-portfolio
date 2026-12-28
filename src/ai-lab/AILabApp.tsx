@@ -1,7 +1,8 @@
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import type { PageId } from '../types/portfolio';
+import { labAudio } from './audio/LabAudio';
 import { CAMPUS_STATIONS, getStationById, type StationId } from './data/campusStations';
 import { LabHUD } from './hud/LabHUD';
 import { createInitialRobotState } from './physics/HoverPhysics';
@@ -79,6 +80,58 @@ export default function AILabApp({ onExitToClassic, onOpenProjectInClassic }: AI
   const activeStation = useLabStore((s) => s.activeStation);
   const closeStation = useLabStore((s) => s.closeStation);
   const markVisited = useLabStore((s) => s.markVisited);
+  const muted = useLabStore((s) => s.muted);
+  const musicVolume = useLabStore((s) => s.musicVolume);
+  const ducked = Boolean(activeStation);
+
+  // Sync music volume / ducking when project details modal opens or volume changes
+  useEffect(() => {
+    if (muted) {
+      labAudio.pauseMusic();
+      return;
+    }
+    if (labAudio.isMusicPlaying()) {
+      labAudio.setMusicVolume(musicVolume, ducked);
+    }
+  }, [muted, musicVolume, ducked]);
+
+  // If visitor previously unmuted, start soundtrack after first explicit interaction
+  useEffect(() => {
+    if (muted || labAudio.isMusicPlaying()) return;
+    const unlockOnGesture = () => {
+      if (!useLabStore.getState().muted) {
+        const s = useLabStore.getState();
+        labAudio.startMusic(s.musicVolume, Boolean(s.activeStation));
+      }
+    };
+    window.addEventListener('pointerdown', unlockOnGesture, { once: true });
+    window.addEventListener('keydown', unlockOnGesture, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlockOnGesture);
+      window.removeEventListener('keydown', unlockOnGesture);
+    };
+  }, [muted]);
+
+  // Pause when browser tab becomes inactive; resume on return if unmuted
+  useEffect(() => {
+    const onVisibilityChange = () => {
+      const s = useLabStore.getState();
+      if (document.hidden) {
+        labAudio.pauseMusic();
+      } else if (!s.muted) {
+        labAudio.startMusic(s.musicVolume, Boolean(s.activeStation));
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+  }, []);
+
+  // Stop soundtrack completely when leaving AI Lab
+  useEffect(() => {
+    return () => {
+      labAudio.stopMusic();
+    };
+  }, []);
 
   const handleResetRobot = () => {
     physicsRef.current = createInitialRobotState();

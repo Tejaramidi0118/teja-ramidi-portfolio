@@ -115,6 +115,14 @@ test.describe('Teja Ramidi Portfolio & Interactive 3D AI Lab', () => {
     await page.getByRole('button', { name: 'Send message' }).click();
     await expect(page.getByText(/Projects built with PyTorch include/i)).toBeVisible();
 
+    // Audio defaults to muted, toggles unmute + visualizer + 20% music volume
+    await expect(page.getByTestId('lab-audio-visualizer')).toBeVisible();
+    await page.getByRole('button', { name: 'Unmute audio' }).click();
+    await expect(page.getByRole('button', { name: 'Mute audio' })).toBeVisible();
+    await page.getByRole('button', { name: 'Quality and tour settings' }).click();
+    await expect(page.getByText('Music Volume (20%)')).toBeVisible();
+    await page.getByRole('button', { name: 'Quality and tour settings' }).click();
+
     // Exit back to Classic Portfolio
     await page.getByRole('button', { name: 'Classic Portfolio' }).click();
     await expect(page).toHaveURL(/\/classic$/);

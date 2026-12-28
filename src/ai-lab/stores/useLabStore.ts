@@ -32,6 +32,7 @@ interface PersistedLabState {
   batterySaver: boolean;
   muted: boolean;
   volume: number;
+  musicVolume: number;
 }
 
 function loadPersisted(): PersistedLabState {
@@ -42,6 +43,7 @@ function loadPersisted(): PersistedLabState {
     batterySaver: false,
     muted: true, // Muted by default per spec
     volume: 0.35,
+    musicVolume: 0.2, // 20% default soundtrack volume
   };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -99,6 +101,7 @@ interface LabStore extends PersistedLabState {
   setBatterySaver: (b: boolean) => void;
   setMuted: (m: boolean) => void;
   setVolume: (v: number) => void;
+  setMusicVolume: (v: number) => void;
   triggerDance: () => void;
   markPortalFound: () => void;
   resetProgress: () => void;
@@ -191,6 +194,7 @@ export const useLabStore = create<LabStore>((set, get) => ({
       batterySaver: state.batterySaver,
       muted: state.muted,
       volume: state.volume,
+      musicVolume: state.musicVolume,
     });
     set({ unlockedAchievements: updated, toastAchievement: def });
   },
@@ -208,6 +212,7 @@ export const useLabStore = create<LabStore>((set, get) => ({
       batterySaver: state.batterySaver,
       muted: state.muted,
       volume: state.volume,
+      musicVolume: state.musicVolume,
     });
     set({ visitedStations: updated });
     if (updated.length >= 10) {
@@ -224,6 +229,7 @@ export const useLabStore = create<LabStore>((set, get) => ({
       batterySaver: s.batterySaver,
       muted: s.muted,
       volume: s.volume,
+      musicVolume: s.musicVolume,
     });
     set({ quality });
   },
@@ -237,6 +243,7 @@ export const useLabStore = create<LabStore>((set, get) => ({
       batterySaver,
       muted: s.muted,
       volume: s.volume,
+      musicVolume: s.musicVolume,
     });
     set({ batterySaver });
   },
@@ -250,6 +257,7 @@ export const useLabStore = create<LabStore>((set, get) => ({
       batterySaver: s.batterySaver,
       muted,
       volume: s.volume,
+      musicVolume: s.musicVolume,
     });
     set({ muted });
   },
@@ -263,8 +271,24 @@ export const useLabStore = create<LabStore>((set, get) => ({
       batterySaver: s.batterySaver,
       muted: s.muted,
       volume,
+      musicVolume: s.musicVolume,
     });
     set({ volume });
+  },
+
+  setMusicVolume: (musicVolume) => {
+    const clamped = Math.max(0, Math.min(1, musicVolume));
+    const s = get();
+    savePersisted({
+      visitedStations: s.visitedStations,
+      unlockedAchievements: s.unlockedAchievements,
+      quality: s.quality,
+      batterySaver: s.batterySaver,
+      muted: s.muted,
+      volume: s.volume,
+      musicVolume: clamped,
+    });
+    set({ musicVolume: clamped });
   },
 
   triggerDance: () => set((s) => ({ danceTriggerCount: s.danceTriggerCount + 1 })),
@@ -279,6 +303,7 @@ export const useLabStore = create<LabStore>((set, get) => ({
       batterySaver: get().batterySaver,
       muted: get().muted,
       volume: get().volume,
+      musicVolume: get().musicVolume,
     };
     savePersisted(reset);
     set({ ...reset, toastAchievement: null, easterEggPortalFound: false });

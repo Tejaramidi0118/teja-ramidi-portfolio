@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ENABLE_AI_LAB } from '../../shared/config/features';
 import { runLocalAssistant, validateToolCall } from '../assistant/AssistantEngine';
+import { labAudio } from '../audio/LabAudio';
 import { CAMPUS_STATIONS, CAMPUS_WORLD_RADIUS } from '../data/campusStations';
 import { allLabProjects, getLabProjectById } from '../data/labProjects';
 import { computeAStarPath, isCellWalkable } from '../navigation/Pathfinding';
@@ -78,5 +79,20 @@ describe('AI Lab Core Systems', () => {
 
     store.resetProgress();
     expect(useLabStore.getState().unlockedAchievements).toEqual([]);
+  });
+
+  it('defaults audio to muted and 20% music volume, and updates preferences cleanly', () => {
+    const store = useLabStore.getState();
+    expect(store.muted).toBe(true);
+    expect(store.musicVolume).toBe(0.2);
+
+    store.setMuted(false);
+    store.setMusicVolume(0.45);
+    expect(useLabStore.getState().muted).toBe(false);
+    expect(useLabStore.getState().musicVolume).toBe(0.45);
+    expect(labAudio.getFrequencyBands(5)).toEqual([0, 0, 0, 0, 0]);
+
+    store.setMuted(true);
+    store.setMusicVolume(0.2);
   });
 });
