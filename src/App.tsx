@@ -14,6 +14,7 @@ import { NavDock } from './components/navigation/NavDock';
 import { SocialRail } from './components/navigation/SocialRail';
 import { TopBar } from './components/navigation/TopBar';
 import { ExperienceSelector } from './experience-selector/ExperienceSelector';
+import { SeoHead } from './components/seo/SeoHead';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import {
   ENABLE_AI_LAB,
@@ -191,32 +192,36 @@ export function App() {
 
   if (mode === 'lab' && ENABLE_AI_LAB) {
     return (
-      <Suspense
-        fallback={
-          <div className="emerald-atmosphere flex min-h-screen items-center justify-center font-mono-tech text-xs tracking-widest text-[#A3FF85] uppercase">
-            Initializing 3D AI Research Campus...
-          </div>
-        }
-      >
-        <AILabApp
-          onExitToClassic={(page = 'home') => {
-            setReturningFromLab(true);
-            setIntroComplete(true);
-            enterClassic(page);
-          }}
-          onOpenProjectInClassic={(projectId) => {
-            setMode('classic');
-            setActivePage('projects');
-            const targetUrl = `/classic/projects?project=${encodeURIComponent(projectId)}`;
-            window.history.pushState({ mode: 'classic', page: 'projects' }, '', targetUrl);
-          }}
-        />
-      </Suspense>
+      <>
+        <SeoHead mode={mode} activePage={activePage} />
+        <Suspense
+          fallback={
+            <div className="emerald-atmosphere flex min-h-screen items-center justify-center font-mono-tech text-xs tracking-widest text-[#A3FF85] uppercase">
+              Initializing 3D AI Research Campus...
+            </div>
+          }
+        >
+          <AILabApp
+            onExitToClassic={(page = 'home') => {
+              setReturningFromLab(true);
+              setIntroComplete(true);
+              enterClassic(page);
+            }}
+            onOpenProjectInClassic={(projectId) => {
+              setMode('classic');
+              setActivePage('projects');
+              const targetUrl = `/classic/projects?project=${encodeURIComponent(projectId)}`;
+              window.history.pushState({ mode: 'classic', page: 'projects' }, '', targetUrl);
+            }}
+          />
+        </Suspense>
+      </>
     );
   }
 
   return (
     <div className="emerald-atmosphere relative min-h-screen text-[#F2FFF3]">
+      <SeoHead mode={mode} activePage={activePage} />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-[#A3FF85] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#050B08]"

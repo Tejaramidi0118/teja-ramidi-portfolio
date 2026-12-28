@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tejaramidi.dev/sitemap.xml
+Sitemap: https://teja-ramidi-portfolio.pages.dev/sitemap.xml
