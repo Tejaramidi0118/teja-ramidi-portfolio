@@ -30,8 +30,8 @@ function NexusMiniMesh({
   const headRef = useRef<THREE.Group>(null);
   const leftEyeRef = useRef<THREE.Mesh>(null);
   const rightEyeRef = useRef<THREE.Mesh>(null);
-  const leftArmRef = useRef<THREE.Mesh>(null);
-  const rightArmRef = useRef<THREE.Mesh>(null);
+  const leftArmRef = useRef<THREE.Group>(null);
+  const rightArmRef = useRef<THREE.Group>(null);
   const antennaRef = useRef<THREE.Group>(null);
   const thrusterRef = useRef<THREE.Mesh>(null);
   const antennaTipRef = useRef<THREE.Mesh>(null);
@@ -74,9 +74,11 @@ function NexusMiniMesh({
 
     if (leftEyeRef.current) {
       leftEyeRef.current.scale.set(ctrl.eyeScaleX, ctrl.eyeScaleY, 1);
+      leftEyeRef.current.rotation.z = ctrl.leftEyeTilt;
     }
     if (rightEyeRef.current) {
       rightEyeRef.current.scale.set(ctrl.eyeScaleX, ctrl.eyeScaleY, 1);
+      rightEyeRef.current.rotation.z = ctrl.rightEyeTilt;
     }
 
     if (leftArmRef.current) {
@@ -126,44 +128,56 @@ function NexusMiniMesh({
         {/* Head / Faceplate + Eyes + Antenna */}
         <group ref={headRef}>
           <mesh position={[0, 0.26, 0.14]}>
-            <boxGeometry args={[0.46, 0.26, 0.26]} />
+            <boxGeometry args={[0.5, 0.3, 0.26]} />
             <meshStandardMaterial color="#050B08" roughness={0.12} metalness={0.8} />
           </mesh>
 
-          <mesh ref={leftEyeRef} position={[-0.1, 0.27, 0.28]}>
-            <boxGeometry args={[0.09, 0.08, 0.02]} />
-            <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={1.8} />
+          <mesh ref={leftEyeRef} position={[-0.11, 0.27, 0.285]}>
+            <boxGeometry args={[0.125, 0.115, 0.02]} />
+            <meshBasicMaterial color={accentColor} />
           </mesh>
-          <mesh ref={rightEyeRef} position={[0.1, 0.27, 0.28]}>
-            <boxGeometry args={[0.09, 0.08, 0.02]} />
-            <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={1.8} />
+          <mesh ref={rightEyeRef} position={[0.11, 0.27, 0.285]}>
+            <boxGeometry args={[0.125, 0.115, 0.02]} />
+            <meshBasicMaterial color={accentColor} />
           </mesh>
 
           <group ref={antennaRef} position={[0, 0.52, -0.02]}>
             <mesh>
-              <cylinderGeometry args={[0.015, 0.02, 0.26, 8]} />
+              <cylinderGeometry args={[0.016, 0.022, 0.26, 8]} />
               <meshStandardMaterial color="#D4AF64" metalness={0.8} />
             </mesh>
             <mesh ref={antennaTipRef} position={[0, 0.15, 0]}>
-              <sphereGeometry args={[0.045, 10, 10]} />
+              <sphereGeometry args={[0.052, 10, 10]} />
               <meshStandardMaterial
                 color={accentColor}
                 emissive={accentColor}
-                emissiveIntensity={1.6}
+                emissiveIntensity={1.8}
               />
             </mesh>
           </group>
         </group>
 
-        {/* Articulated Dark-Emerald Side Arms */}
-        <mesh ref={leftArmRef} position={[-0.4, 0.02, 0]} rotation={[0, 0, 0.25]}>
-          <capsuleGeometry args={[0.065, 0.22, 6, 10]} />
-          <meshStandardMaterial color="#102519" metalness={0.7} roughness={0.35} />
-        </mesh>
-        <mesh ref={rightArmRef} position={[0.4, 0.02, 0]} rotation={[0, 0, -0.25]}>
-          <capsuleGeometry args={[0.065, 0.22, 6, 10]} />
-          <meshStandardMaterial color="#102519" metalness={0.7} roughness={0.35} />
-        </mesh>
+        {/* Articulated Shoulder-Pivoted Arms with Bright Ceramic & Accent Bands */}
+        <group ref={leftArmRef} position={[-0.38, 0.1, 0]} rotation={[0, 0, 0.28]}>
+          <mesh position={[-0.04, -0.1, 0]}>
+            <capsuleGeometry args={[0.07, 0.22, 6, 10]} />
+            <meshStandardMaterial color="#C8DDD0" metalness={0.45} roughness={0.28} />
+          </mesh>
+          <mesh position={[-0.04, -0.2, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.072, 0.016, 8, 16]} />
+            <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={1.4} />
+          </mesh>
+        </group>
+        <group ref={rightArmRef} position={[0.38, 0.1, 0]} rotation={[0, 0, -0.28]}>
+          <mesh position={[0.04, -0.1, 0]}>
+            <capsuleGeometry args={[0.07, 0.22, 6, 10]} />
+            <meshStandardMaterial color="#C8DDD0" metalness={0.45} roughness={0.28} />
+          </mesh>
+          <mesh position={[0.04, -0.2, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.072, 0.016, 8, 16]} />
+            <meshStandardMaterial color={accentColor} emissive={accentColor} emissiveIntensity={1.4} />
+          </mesh>
+        </group>
 
         {/* Glowing Hover Thruster */}
         <mesh ref={thrusterRef} position={[0, -0.34, 0]} rotation={[Math.PI / 2, 0, 0]}>
@@ -248,7 +262,7 @@ export function NexusCharacter({
       {webgl ? (
         <Canvas
           dpr={[1, 1.5]}
-          camera={{ position: [0, 0.18, 2.35], fov: 36 }}
+          camera={{ position: [0, 0.16, 2.08], fov: 35 }}
           frameloop={frameloop}
           gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
           style={{ background: 'transparent', width: '100%', height: '100%' }}

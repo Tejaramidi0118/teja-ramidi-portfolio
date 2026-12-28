@@ -10,9 +10,9 @@ import { canTransitionState } from '../NexusStateMachine';
 describe('Miniature NEXUS Companion', () => {
   it('exposes ENABLE_NEXUS_COMPANION flag and responsive sizes', () => {
     expect(ENABLE_NEXUS_COMPANION).toBe(true);
-    expect(getCompanionSize(375)).toBe(64);
-    expect(getCompanionSize(768)).toBe(84);
-    expect(getCompanionSize(1440)).toBe(108);
+    expect(getCompanionSize(375)).toBe(68);
+    expect(getCompanionSize(768)).toBe(90);
+    expect(getCompanionSize(1440)).toBe(124);
   });
 
   it('enforces state machine priorities and transitions', () => {

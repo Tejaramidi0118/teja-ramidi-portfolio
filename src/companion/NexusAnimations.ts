@@ -39,9 +39,11 @@ export function stepCompanionAnimation(
   let targetHeadPitch = 0;
   let targetEyeY = 1;
   let targetEyeX = 1;
-  let targetThruster = 1.15 + Math.sin(elapsed * 4.2) * 0.15;
-  let targetLeftArm = 0.25;
-  let targetRightArm = -0.25;
+  let targetLeftEyeTilt = 0;
+  let targetRightEyeTilt = 0;
+  let targetThruster = 1.2 + Math.sin(elapsed * 4.2) * 0.15;
+  let targetLeftArm = 0.28;
+  let targetRightArm = -0.28;
   let targetWave = 0;
 
   // Natural randomized-feel blink every ~4.3s
@@ -53,42 +55,55 @@ export function stepCompanionAnimation(
       ctrl.entranceProgress = Math.min(1, ctrl.entranceProgress + dt * 1.4);
       targetHover = (1 - ctrl.entranceProgress) * -0.9 + Math.sin(elapsed * 2) * 0.04;
       targetYaw = -0.18 + (1 - ctrl.entranceProgress) * 1.4;
-      targetWave = Math.sin(elapsed * 11) * 0.35;
-      targetThruster = 1.7;
+      targetRightArm = 2.1; // Raised wave
+      targetWave = Math.sin(elapsed * 13) * 0.45;
+      targetThruster = 1.8;
       break;
     }
     case 'greeting':
     case 'happy': {
-      targetWave = Math.sin(elapsed * 12) * 0.45;
-      targetRightArm = -0.95;
+      targetWave = Math.sin(elapsed * 13) * 0.5;
+      targetRightArm = 2.15; // Clear overhead wave from shoulder pivot
       targetHover = 0.08 + Math.sin(elapsed * 5) * 0.04;
-      targetEyeY = 1.15;
-      targetThruster = 1.55;
+      targetEyeY = 0.68; // Cheerful happy squint
+      targetEyeX = 1.18;
+      targetLeftEyeTilt = 0.18;
+      targetRightEyeTilt = -0.18;
+      targetThruster = 1.65;
       break;
     }
     case 'celebrating': {
       targetHover = 0.14 + Math.abs(Math.sin(elapsed * 8)) * 0.12;
-      targetLeftArm = 0.9;
-      targetRightArm = -0.9;
-      targetWave = Math.sin(elapsed * 14) * 0.4;
-      targetThruster = 1.9;
+      targetLeftArm = -2.1;
+      targetRightArm = 2.1;
+      targetWave = Math.sin(elapsed * 14) * 0.45;
+      targetEyeY = 0.65;
+      targetEyeX = 1.22;
+      targetLeftEyeTilt = 0.22;
+      targetRightEyeTilt = -0.22;
+      targetThruster = 2.0;
       break;
     }
     case 'thinking': {
-      targetRoll = 0.14;
-      targetHeadPitch = -0.12;
-      targetEyeY = 0.72;
-      targetThruster = 1.05;
+      targetRoll = 0.22;
+      targetHeadPitch = -0.15;
+      targetEyeY = 0.58;
+      targetLeftEyeTilt = -0.16;
+      targetRightEyeTilt = 0.22;
+      targetRightArm = 1.1; // Hand raised near chin
+      targetThruster = 1.1;
       break;
     }
     case 'curious': {
-      targetHeadYaw = pointerX * 0.35;
-      targetHeadPitch = pointerY * 0.22;
-      targetRoll = -pointerX * 0.12;
+      targetHeadYaw = pointerX * 0.38;
+      targetHeadPitch = pointerY * 0.24;
+      targetRoll = -pointerX * 0.16;
       targetHover = 0.09 + Math.sin(elapsed * 2.2) * 0.04;
-      targetEyeY = 1.18;
-      targetEyeX = 1.12;
-      targetThruster = 1.55;
+      targetEyeY = 1.24;
+      targetEyeX = 1.15;
+      targetLeftEyeTilt = 0.1;
+      targetRightEyeTilt = 0.1;
+      targetThruster = 1.65;
       break;
     }
     case 'looking': {
@@ -168,6 +183,8 @@ export function stepCompanionAnimation(
   ctrl.headPitch = damp(ctrl.headPitch, targetHeadPitch, 10, dt);
   ctrl.eyeScaleY = damp(ctrl.eyeScaleY, targetEyeY, 16, dt);
   ctrl.eyeScaleX = damp(ctrl.eyeScaleX, targetEyeX, 12, dt);
+  ctrl.leftEyeTilt = damp(ctrl.leftEyeTilt, targetLeftEyeTilt, 12, dt);
+  ctrl.rightEyeTilt = damp(ctrl.rightEyeTilt, targetRightEyeTilt, 12, dt);
   ctrl.thrusterIntensity = damp(ctrl.thrusterIntensity, targetThruster, 8, dt);
   ctrl.leftArmZ = damp(ctrl.leftArmZ, targetLeftArm, 10, dt);
   ctrl.rightArmZ = damp(ctrl.rightArmZ, targetRightArm, 10, dt);

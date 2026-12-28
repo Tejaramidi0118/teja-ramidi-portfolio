@@ -40,7 +40,7 @@ export const COMPANION_MESSAGES = {
 } as const;
 
 export function getCompanionSize(viewportWidth: number): number {
-  if (viewportWidth < 768) return 64; // Mobile: 55-70px
-  if (viewportWidth < 1024) return 84; // Tablet: 75-90px
-  return 108; // Desktop: 90-120px
+  if (viewportWidth < 768) return 68; // Mobile: 55-70px
+  if (viewportWidth < 1024) return 90; // Tablet: 75-90px
+  return 124; // Desktop: ~112px visual robot height with breathing room
 }

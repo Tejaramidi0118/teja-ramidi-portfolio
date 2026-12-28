@@ -7,6 +7,8 @@ export interface NexusControllerState {
   headPitch: number;
   eyeScaleY: number;
   eyeScaleX: number;
+  leftEyeTilt: number;
+  rightEyeTilt: number;
   thrusterIntensity: number;
   leftArmZ: number;
   rightArmZ: number;
@@ -28,9 +30,11 @@ export function createNexusController(): NexusControllerState {
     headPitch: 0,
     eyeScaleY: 1,
     eyeScaleX: 1,
+    leftEyeTilt: 0,
+    rightEyeTilt: 0,
     thrusterIntensity: 1.2,
-    leftArmZ: 0.25,
-    rightArmZ: -0.25,
+    leftArmZ: 0.28,
+    rightArmZ: -0.28,
     rightArmWave: 0,
     antennaZ: 0,
     spinAngle: 0,
