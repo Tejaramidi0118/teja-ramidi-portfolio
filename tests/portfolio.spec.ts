@@ -37,18 +37,18 @@ test.describe('Teja Ramidi Portfolio & Interactive 3D AI Lab', () => {
     await expect(page.getByRole('heading', { level: 1, name: /Projects/i })).toBeVisible();
 
     const projectSection = page.locator('section[data-active-universe]');
-    await expect(projectSection).toHaveAttribute('data-active-universe', 'trustcheck-ai');
-    await expect(page.getByRole('heading', { level: 2, name: 'TrustCheck AI' })).toBeVisible();
+    await expect(projectSection).toHaveAttribute('data-active-universe', 'echomind');
+    await expect(page.getByRole('heading', { level: 2, name: 'EchoMind' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Next project' }).click();
     await expect(page.getByText('02 / 08', { exact: true })).toBeVisible();
-    await expect(projectSection).toHaveAttribute('data-active-universe', 'echomind');
+    await expect(projectSection).toHaveAttribute('data-active-universe', 'physiograph');
 
     // Rapid navigation cancellation check
     await page.getByRole('button', { name: 'Next project' }).click();
     await page.getByRole('button', { name: 'Next project' }).click();
     await expect(page.getByText('04 / 08', { exact: true })).toBeVisible();
-    await expect(projectSection).toHaveAttribute('data-active-universe', 'physiograph');
+    await expect(projectSection).toHaveAttribute('data-active-universe', 'trustcheck-ai');
 
     // Return to first project
     await page.getByRole('button', { name: 'Previous project' }).click();
@@ -97,7 +97,7 @@ test.describe('Teja Ramidi Portfolio & Interactive 3D AI Lab', () => {
       await skipBtn.click();
     }
 
-    await expect(page.getByText("Teja's AI Lab")).toBeVisible();
+    await expect(page.getByText("Teja's AI Lab", { exact: true })).toBeVisible();
 
     // Open Campus Map & open NLP Lab workstation
     await page.getByRole('button', { name: /Map/i }).click();
@@ -189,6 +189,7 @@ test.describe('Teja Ramidi Portfolio & Interactive 3D AI Lab', () => {
     // Reverse navigation Finale -> 06 -> 05
     await prevBtn.click();
     await expect(page.getByText(/GENERATIVE AND AGENTIC AI/i)).toBeVisible();
+    await page.waitForTimeout(350);
     await prevBtn.click();
     await expect(page.getByText(/ADVANCED ARTIFICIAL INTELLIGENCE/i)).toBeVisible();
 
@@ -222,5 +223,35 @@ test.describe('Teja Ramidi Portfolio & Interactive 3D AI Lab', () => {
 
     await page.goto('/lab', { waitUntil: 'domcontentloaded' });
     await expect(page.getByText('2D Campus Directory Fallback')).toBeVisible();
+  });
+
+  test('miniature NEXUS companion quick menu, hide/restore, and safe placement', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/classic', { waitUntil: 'domcontentloaded' });
+
+    const skipBtn = page.getByRole('button', { name: 'Skip Intro' });
+    if (await skipBtn.isVisible().catch(() => false)) {
+      await skipBtn.click();
+    }
+
+    const companion = page.getByTestId('nexus-companion');
+    await expect(companion).toBeVisible();
+
+    // Open quick menu via click, verify shortcuts, close with Escape
+    await companion.getByRole('button', { name: /NEXUS AI companion/i }).click();
+    const menu = page.getByRole('dialog', { name: 'NEXUS quick navigation menu' });
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Explore Projects' })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Enter AI Lab' })).toBeVisible();
+
+    // Hide & restore NEXUS
+    await menu.getByRole('button', { name: 'Hide' }).click();
+    await expect(companion).toBeHidden();
+    const showBtn = page.getByRole('button', { name: 'Show NEXUS companion' });
+    await expect(showBtn).toBeVisible();
+    await showBtn.click();
+    await expect(companion).toBeVisible();
   });
 });

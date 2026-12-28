@@ -3,7 +3,10 @@ import Lenis from 'lenis';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { BootIntro } from './components/animations/BootIntro';
 import { PortfolioAssembly } from './cinematic/intro/PortfolioAssembly';
-import { ENABLE_CINEMATIC_INTRO } from './cinematic/shared/featureFlags';
+import {
+  ENABLE_CINEMATIC_INTRO,
+  ENABLE_NEXUS_COMPANION,
+} from './cinematic/shared/featureFlags';
 import { EmeraldParticleNetwork } from './components/animations/EmeraldParticleNetwork';
 import GlowCursor from './components/animations/GlowCursor';
 import { PageTransition } from './components/animations/PageTransition';
@@ -35,6 +38,7 @@ const ContactPage = lazy(() =>
 );
 
 const AILabApp = lazy(() => import('./ai-lab/AILabApp'));
+const NexusCompanion = lazy(() => import('./companion/NexusCompanion'));
 
 const VALID_PAGES: PageId[] = ['home', 'about', 'skills', 'projects', 'contact'];
 
@@ -96,10 +100,15 @@ export function App() {
   const [mode, setMode] = useState<ExperienceMode>(initial.mode);
   const [activePage, setActivePage] = useState<PageId>(initial.page);
   const [introReplayToken, setIntroReplayToken] = useState(0);
+  const [introComplete, setIntroComplete] = useState(
+    () => !ENABLE_CINEMATIC_INTRO || reducedMotion || initial.mode !== 'classic' || initial.page !== 'home',
+  );
+  const [returningFromLab, setReturningFromLab] = useState(false);
 
   const handleReplayIntro = useCallback(() => {
     setMode('classic');
     setActivePage('home');
+    setIntroComplete(false);
     setIntroReplayToken((prev) => prev + 1);
   }, []);
 
@@ -190,7 +199,11 @@ export function App() {
         }
       >
         <AILabApp
-          onExitToClassic={(page = 'home') => enterClassic(page)}
+          onExitToClassic={(page = 'home') => {
+            setReturningFromLab(true);
+            setIntroComplete(true);
+            enterClassic(page);
+          }}
           onOpenProjectInClassic={(projectId) => {
             setMode('classic');
             setActivePage('projects');
@@ -280,6 +293,17 @@ export function App() {
 
           <PageTransition activeKey={activePage} />
           <NavDock active={activePage} onChange={changePage} hasCertificates={false} />
+          {ENABLE_NEXUS_COMPANION && (
+            <Suspense fallback={null}>
+              <NexusCompanion
+                activePage={activePage}
+                introComplete={introComplete}
+                returningFromLab={returningFromLab}
+                onNavigate={changePage}
+                onEnterLab={enterLab}
+              />
+            </Suspense>
+          )}
         </>
       )}
 
@@ -287,7 +311,7 @@ export function App() {
         <PortfolioAssembly
           active={mode === 'classic' && activePage === 'home'}
           replayToken={introReplayToken}
-          onComplete={() => {}}
+          onComplete={() => setIntroComplete(true)}
         />
       ) : (
         <BootIntro />
