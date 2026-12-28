@@ -1,7 +1,15 @@
 node_modules
 dist
+build
 .DS_Store
 *.local
 .env
+.env.*
+*.log
 playwright-report
 test-results
+.vscode/
+.idea/
+__pycache__/
+*.py[cod]
+/nexus.mp3

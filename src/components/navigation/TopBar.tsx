@@ -1,13 +1,15 @@
-import { FileText } from 'lucide-react';
+import { Compass, FileText } from 'lucide-react';
 import { personalInfo } from '../../data/personal';
+import { ENABLE_AI_LAB } from '../../shared/config/features';
 import type { PageId } from '../../types/portfolio';
 import { TRMonogram } from '../common/TRMonogram';
 
 interface TopBarProps {
   onNavigate: (page: PageId) => void;
+  onEnterLab?: () => void;
 }
 
-export function TopBar({ onNavigate }: TopBarProps) {
+export function TopBar({ onNavigate, onEnterLab }: TopBarProps) {
   return (
     <header className="pointer-events-none fixed top-0 right-0 left-0 z-40 px-4 pt-4 sm:px-8 sm:pt-6">
       <div className="mx-auto flex max-w-6xl items-center justify-between">
@@ -28,6 +30,16 @@ export function TopBar({ onNavigate }: TopBarProps) {
         </button>
 
         <div className="pointer-events-auto flex items-center gap-2.5">
+          {ENABLE_AI_LAB && onEnterLab && (
+            <button
+              type="button"
+              onClick={onEnterLab}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF64]/45 bg-[#09140D]/80 px-3.5 py-2 text-xs font-medium text-[#D4AF64] backdrop-blur-md transition-colors hover:border-[#D4AF64] hover:bg-[#D4AF64]/10 cursor-pointer"
+            >
+              <Compass className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">AI Lab</span>
+            </button>
+          )}
           {personalInfo.resumeUrl && (
             <a
               href={personalInfo.resumeUrl}

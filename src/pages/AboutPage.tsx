@@ -2,15 +2,17 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, Code2, Cpu, GitCommit, Github, GraduationCap, MapPin, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ShuffleText } from '../components/animations/ShuffleText';
+import { JourneyTimeline } from '../components/timeline/JourneyTimeline';
 import { educationList } from '../data/education';
 import { personalInfo } from '../data/personal';
 import { githubUsername, leetcodeUsername } from '../data/social';
+import { ENABLE_EMERALD_TIMELINE } from '../data/timeline';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { fetchGitHubStats } from '../services/githubService';
-import type { GitHubStatsData } from '../types/portfolio';
+import type { GitHubStatsData, PageId } from '../types/portfolio';
 import { MOTION_EASE } from '../utils/motion';
 
-export function AboutPage() {
+export function AboutPage({ onNavigate }: { onNavigate: (page: PageId) => void }) {
   const reducedMotion = useReducedMotion();
   const [stats, setStats] = useState<GitHubStatsData | null>(null);
   const [wispIndex, setWispIndex] = useState(0);
@@ -34,7 +36,9 @@ export function AboutPage() {
   }, [reducedMotion, stats]);
 
   return (
-    <section className="mx-auto min-h-screen max-w-6xl px-4 pt-24 pb-36 sm:px-6 lg:px-8">
+    <>
+      {ENABLE_EMERALD_TIMELINE && <JourneyTimeline onNavigate={onNavigate} />}
+      <section className="mx-auto min-h-screen max-w-6xl px-4 pt-24 pb-36 sm:px-6 lg:px-8">
       {/* Editorial Bio & Vertical Education Timeline */}
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-6">
@@ -286,6 +290,7 @@ export function AboutPage() {
           </div>
         </div>
       )}
-    </section>
+      </section>
+    </>
   );
 }
