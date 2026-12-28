@@ -37,18 +37,18 @@ test.describe('Teja Ramidi Portfolio & Interactive 3D AI Lab', () => {
     await expect(page.getByRole('heading', { level: 1, name: /Projects/i })).toBeVisible();
 
     const projectSection = page.locator('section[data-active-universe]');
-    await expect(projectSection).toHaveAttribute('data-active-universe', 'trustcheck-ai');
-    await expect(page.getByRole('heading', { level: 2, name: 'TrustCheck AI' })).toBeVisible();
+    await expect(projectSection).toHaveAttribute('data-active-universe', 'echomind');
+    await expect(page.getByRole('heading', { level: 2, name: 'EchoMind' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Next project' }).click();
     await expect(page.getByText('02 / 08', { exact: true })).toBeVisible();
-    await expect(projectSection).toHaveAttribute('data-active-universe', 'echomind');
+    await expect(projectSection).toHaveAttribute('data-active-universe', 'physiograph');
 
     // Rapid navigation cancellation check
     await page.getByRole('button', { name: 'Next project' }).click();
     await page.getByRole('button', { name: 'Next project' }).click();
     await expect(page.getByText('04 / 08', { exact: true })).toBeVisible();
-    await expect(projectSection).toHaveAttribute('data-active-universe', 'physiograph');
+    await expect(projectSection).toHaveAttribute('data-active-universe', 'trustcheck-ai');
 
     // Return to first project
     await page.getByRole('button', { name: 'Previous project' }).click();

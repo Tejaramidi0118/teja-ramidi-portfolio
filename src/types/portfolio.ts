@@ -59,6 +59,7 @@ export type ProjectStatus =
   | 'Live & Deployed'
   | 'Research Evaluation'
   | 'Release Candidate'
+  | 'In Progress'
   | 'Completed';
 
 export interface ProjectCaseStudy {
