@@ -1,6 +1,8 @@
 # Teja Ramidi — Personal Developer Portfolio
 
-A dark, cinematic developer portfolio built for **Teja Ramidi** (AI & Machine Learning Engineer), featuring a Loki-inspired emerald & forest-black design system, a custom **TR** monogram, a procedural Three.js **"Emerald Core"** sculpture, an interactive **PhysioGraph** physiological graph explorer, project case studies, and live public GitHub telemetry.
+**Live Website:** https://teja-ramidi-portfolio.pages.dev/
+
+A dark, cinematic developer portfolio built for **Teja Ramidi** (AI & Machine Learning Engineer), featuring a Loki-inspired emerald & forest-black design system, a custom **TR** monogram, a procedural Three.js **"Emerald Core"** sculpture, project case studies, and an interactive 3D AI Lab.
 
 ---
 
